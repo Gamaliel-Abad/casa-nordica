@@ -1,4 +1,4 @@
-# Build de Astro
+﻿# Build de Astro
 dist/
 .astro/
 
@@ -35,7 +35,7 @@ playwright.local.config.ts
 .vscode/
 Nuevas_Imagenes/
 _imagenes_anteriores/
-scripts/
+/scripts/
 tests/
 
 # Documentos internos y capturas sueltas
