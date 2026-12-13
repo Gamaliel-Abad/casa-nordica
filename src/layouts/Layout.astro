@@ -29,7 +29,7 @@ const isCurrent = (href: string) =>
 
 const abadCaseUrl =
   import.meta.env.PUBLIC_ABAD_CASE_URL ??
-  "https://abadsolus.mx/portafolio/casa-nordica";
+  "https://abadsolus.com/portafolio/casa-nordica";
 ---
 
 <!doctype html>
@@ -132,8 +132,8 @@ const abadCaseUrl =
       </div>
     </footer>
 
-    <a class="demo-badge" href={abadCaseUrl} target="_blank" rel="noopener noreferrer">
-      Demo de ABAD Solus <span>Ver caso</span>
+    <a class="demo-badge" href={abadCaseUrl}>
+      <span aria-hidden="true">←</span> Volver a ABAD Solus
     </a>
 
     <script>
@@ -204,26 +204,13 @@ const abadCaseUrl =
   }
 
   .demo-badge span {
-    opacity: 0.55;
-  }
-
-  .demo-badge::after {
-    content: "";
-    width: 4px;
-    height: 4px;
-    flex: none;
-    background-color: currentColor;
-    transition: transform 160ms ease-out;
+    opacity: 0.65;
   }
 
   @media (hover: hover) and (pointer: fine) {
     .demo-badge:hover {
       background: var(--color-carbon);
       color: var(--color-ivory);
-    }
-
-    .demo-badge:hover::after {
-      transform: translateX(2px) scale(1.4);
     }
   }
 
