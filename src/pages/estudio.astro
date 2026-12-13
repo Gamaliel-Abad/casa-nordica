@@ -1,0 +1,322 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Section from "../components/Section.astro";
+import DarkClose from "../components/DarkClose.astro";
+import ActionLink from "../components/ActionLink.astro";
+import Plate from "../components/Plate.astro";
+
+const services = [
+  {
+    n: "01",
+    title: "Vivienda unifamiliar a medida",
+    body: "Proyecto completo para tu terreno y tu manera de vivir.",
+  },
+  {
+    n: "02",
+    title: "Adaptación de modelos de catálogo",
+    body: "El catálogo como punto de partida de una vivienda personalizada.",
+  },
+  {
+    n: "03",
+    title: "Acompañamiento de principio a fin",
+    body: "Del primer esquema a la entrega completa del proyecto.",
+  },
+];
+
+const principles = [
+  { n: "01", title: "Luz", body: "La orientación se resuelve antes que la planta." },
+  { n: "02", title: "Materia", body: "Materiales que se muestran como son." },
+  { n: "03", title: "Entorno", body: "El sitio manda sobre el gesto." },
+];
+
+/* Preguntas del catálogo. Cada respuesta restate un hecho documentado
+   en PRODUCT.md: nada compromete al estudio más allá de lo publicado. */
+const faq = [
+  {
+    q: "¿Los modelos son casas construidas?",
+    a: "No. Los tres modelos son propuestas arquitectónicas: un punto de partida para diseñar tu vivienda, no una obra entregada ni un catálogo cerrado.",
+  },
+  {
+    q: "¿Qué significa ciudad de referencia?",
+    a: "Es un atributo del catálogo: la ciudad que orienta la escala y la luz de cada propuesta. No describe una construcción realizada en ese lugar.",
+  },
+  {
+    q: "¿Qué incluye el encargo?",
+    a: "Proyecto completo de principio a fin: del primer esquema a la entrega completa del proyecto, con el estudio acompañando todo el proceso, no sólo su parte gráfica.",
+  },
+  {
+    q: "¿Por dónde se empieza?",
+    a: "Por el catálogo. Se elige el modelo que más se parece a la casa que tienes en mente y, sobre esa base, la tuya se dibuja contigo.",
+  },
+];
+---
+
+<Layout
+  tone="paper"
+  title="Estudio — Casa Nórdica"
+  description="Casa Nórdica es un estudio de arquitectura residencial en Querétaro: vivienda unifamiliar a medida, adaptación de los modelos de su catálogo y acompañamiento de principio a fin."
+>
+  <Section label="§ Estudio" labelledBy="estudio-title">
+    <h1 id="estudio-title" class="statement" data-reveal="lines" style="--reveal-i: 1">Casa Nórdica</h1>
+    <p class="standfirst" data-reveal style="--reveal-i: 2">
+      Estudio de arquitectura residencial en Querétaro.
+    </p>
+    <p class="prose" data-reveal style="--reveal-i: 3">
+      Diseñamos vivienda a medida de principio a fin, con arquitectura contemporánea,
+      materiales naturales, luz y la relación entre los espacios y su entorno.
+    </p>
+
+    <div class="studio">
+      <Plate
+        src="/images/studio/estudio.jpg"
+        width={1800}
+        height={1200}
+        alt="Mesa de estudio con muestras de concreto, travertino, roble y latón, planos enrollados, una maqueta y la luz del jardín al fondo."
+        ratio="wide"
+        reveal="mask-h"
+        revealIndex={4}
+      />
+      <div class="studio__side">
+        <p class="prose studio__note" data-reveal style="--reveal-i: 5">
+          Los modelos del catálogo se prueban aquí: sobre la mesa, con maqueta y plano,
+          antes de que exista una sola pared. El estudio acompaña el proyecto completo, no
+          sólo su parte gráfica.
+        </p>
+        <Plate
+          src="/images/studio/estudio-dibujo.jpg"
+          width={1200}
+          height={800}
+          alt="Arquitecto trabajando en una maqueta: manos colocando una pieza de cartón sobre el modelo, con planos, regla y muestras de materiales en la mesa del estudio."
+          ratio="wide"
+          reveal="mask-h"
+          revealIndex={6}
+        />
+      </div>
+    </div>
+  </Section>
+
+  <Section label="§ Qué hacemos" labelledBy="servicios-title" tightTop>
+    <h2 id="servicios-title" class="statement statement--sm" data-reveal="lines" style="--reveal-i: 1">Qué hacemos</h2>
+
+    <ol class="svc" role="list">
+      {
+        services.map((service, i) => (
+          <li class="svc__item" data-reveal style={`--reveal-i: ${i}`}>
+            <span class="svc__n">{service.n}</span>
+            <div class="svc__body">
+              <h3 class="svc__title">{service.title}</h3>
+              <p class="prose svc__text">{service.body}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <Section label="§ Principios" labelledBy="principios-title" tightTop>
+    <h2 id="principios-title" class="statement statement--sm" data-reveal="lines" style="--reveal-i: 1">Luz, materia y entorno</h2>
+
+    <ul class="principles" role="list">
+      {
+        principles.map((principle, i) => (
+          <li class="principle" data-reveal style={`--reveal-i: ${i}`}>
+            <span class="principle__n">{principle.n}</span>
+            <h3 class="principle__title">{principle.title}</h3>
+            <p class="principle__text">{principle.body}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <Section label="§ Preguntas" labelledBy="preguntas-title" tightTop>
+    <h2 id="preguntas-title" class="statement statement--sm" data-reveal="lines" style="--reveal-i: 1">
+      Antes de empezar
+    </h2>
+
+    <dl class="faq">
+      {
+        faq.map((item, i) => (
+          <div class="faq__row" data-reveal style={`--reveal-i: ${i}`}>
+            <dt class="faq__q">{item.q}</dt>
+            <dd class="faq__a prose">{item.a}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </Section>
+
+  <DarkClose label="§ Catálogo" headingId="estudio-close">
+    Por dónde empieza un proyecto
+    <Fragment slot="prose">
+      Tres modelos de vivienda, con su superficie y su ciudad de referencia, listos para
+      partir de uno de ellos.
+    </Fragment>
+    <Fragment slot="actions">
+      <ActionLink href="/modelos" tone="dark">Explorar el catálogo</ActionLink>
+    </Fragment>
+  </DarkClose>
+</Layout>
+
+<style>
+  /* ---- plate + text ------------------------------------------------- */
+  .studio {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: clamp(1.75rem, 3vw, 3rem) clamp(28px, 4vw, 64px);
+    align-items: start;
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .studio__note {
+    padding-top: clamp(0rem, 1vw, 0.75rem);
+  }
+
+  /* La columna lateral del bloque de estudio: la nota y, bajo ella, la
+     segunda lámina del estudio (el plano sobre la mesa). */
+  .studio__side {
+    display: grid;
+    gap: clamp(1.5rem, 2.5vw, 2.25rem);
+    align-content: start;
+  }
+
+  /* ---- services ----------------------------------------------------- */
+  .svc {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .svc__item {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr);
+    gap: 0 24px;
+    padding: clamp(24px, 2.6vw, 36px) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .svc__n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.4;
+    letter-spacing: 0.14em;
+    color: var(--color-carbon);
+  }
+
+  .svc__title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(1.5rem, 2.6vw, 2.5rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .svc__text {
+    color: rgba(37, 39, 33, 0.86);
+  }
+
+  /* ---- principles ---------------------------------------------------- */
+  .principles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(24px, 3vw, 48px);
+    border-top: 1px solid var(--rule);
+  }
+
+  .principle {
+    padding-top: clamp(1.25rem, 2vw, 1.75rem);
+  }
+
+  .principle__n {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    color: var(--color-carbon);
+  }
+
+  .principle__title {
+    margin: 10px 0 8px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(24px, 2.6vw, 40px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .principle__text {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: rgba(37, 39, 33, 0.86);
+  }
+
+  /* ---- § Preguntas ------------------------------------------------
+     Pares pregunta/respuesta reglados: la pregunta en title-xs, la
+     respuesta en prosa. Sin numeración — la retícula de § Qué hacemos
+     ya la usa —, así la composición no se repite entre secciones. */
+  .faq {
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .faq__row {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 8px clamp(24px, 4vw, 64px);
+    padding: clamp(1.25rem, 2vw, 1.75rem) 0;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .faq__q {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(24px, 2.2vw, 32px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .faq__a {
+    margin: 0;
+  }
+
+  @media (max-width: 1023px) {
+    .studio {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .faq__row {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+    }
+
+    .principles {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+
+    .principle {
+      padding-bottom: clamp(1.25rem, 2vw, 1.75rem);
+      border-bottom: 1px solid var(--rule);
+    }
+
+    .principle:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .svc__item {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+  }
+</style>

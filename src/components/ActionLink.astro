@@ -1,0 +1,109 @@
+---
+interface Props {
+  href: string;
+  variant?: "primary" | "secondary";
+  tone?: "paper" | "dark";
+}
+
+const { href, variant = "primary", tone = "paper" } = Astro.props;
+---
+
+<a
+  class:list={["action", `action--${variant}`, `action--on-${tone}`]}
+  href={href}
+><slot /><span class="action__mark" aria-hidden="true"></span></a>
+
+<style>
+  .action {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    transition: color 200ms ease-out;
+  }
+
+  .action__mark {
+    width: 4px;
+    height: 4px;
+    flex: none;
+    background: currentColor;
+    transform: translateY(-0.06em);
+    transition: transform 160ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .action:hover .action__mark {
+      transform: translate(2px, -0.06em) scale(1.45);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .action__mark {
+      transition: none;
+    }
+
+    .action:hover .action__mark {
+      transform: translateY(-0.06em);
+    }
+  }
+
+  .action--primary {
+    padding-bottom: 7px;
+  }
+
+  .action--primary::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transition: background-color 200ms ease-out;
+  }
+
+  .action--on-paper {
+    color: var(--color-carbon);
+  }
+
+  .action--secondary.action--on-paper {
+    color: rgba(37, 39, 33, 0.72);
+  }
+
+  .action--on-dark {
+    color: var(--color-ivory);
+  }
+
+  .action--secondary.action--on-dark {
+    color: rgba(234, 230, 220, 0.7);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .action--primary.action--on-paper:hover::after {
+      background-color: var(--color-olive);
+    }
+
+    .action--primary.action--on-dark:hover::after {
+      background-color: var(--color-sand);
+    }
+
+    .action--secondary.action--on-paper:hover {
+      color: var(--color-carbon);
+    }
+
+    .action--secondary.action--on-dark:hover {
+      color: var(--color-ivory);
+    }
+  }
+
+  .action:active {
+    transform: scale(0.98);
+    transition: transform 120ms ease-out;
+  }
+</style>

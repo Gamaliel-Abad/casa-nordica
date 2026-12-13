@@ -1,0 +1,16 @@
+---
+import Section from "./Section.astro";
+
+interface Props {
+  label: string;
+  headingId: string;
+}
+
+const { label, headingId } = Astro.props;
+---
+
+<Section {label} tone="dark" labelledBy={headingId}>
+  <h2 id={headingId} class="statement" data-reveal="lines" style="--reveal-i: 1"><slot /></h2>
+  <p class="prose" data-reveal style="--reveal-i: 2"><slot name="prose" /></p>
+  <div class="actions" data-reveal style="--reveal-i: 3"><slot name="actions" /></div>
+</Section>

@@ -1,0 +1,120 @@
+---
+interface Props {
+  label: string;
+  labelledBy?: string;
+  tone?: "paper" | "sand" | "dark";
+  tightTop?: boolean;
+}
+
+const { label, labelledBy, tone = "paper", tightTop = false } = Astro.props;
+---
+
+<section
+  class:list={["section", `section--${tone}`, tightTop && "section--tight-top"]}
+  aria-labelledby={labelledBy}
+>
+  <div class="inner">
+    <p class="label" data-reveal="soft" style="--reveal-i: 0">{label}</p>
+    <div class="body"><slot /></div>
+  </div>
+</section>
+
+<style>
+  .section {
+    padding-block: clamp(4.5rem, 9vw, 9rem);
+  }
+
+  .section--tight-top {
+    padding-top: 0;
+  }
+
+  .section--paper {
+    background: var(--color-ivory);
+    color: var(--color-carbon);
+  }
+
+  .section--sand {
+    background: var(--color-sand);
+    color: var(--color-carbon);
+  }
+
+  .section--dark {
+    background: var(--color-carbon);
+    color: var(--color-ivory);
+  }
+
+  .inner {
+    padding-inline: var(--page-margin);
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 0 56px;
+    align-items: start;
+  }
+
+  .label {
+    margin: 6px 0 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: currentColor;
+  }
+
+  .section--dark .label {
+    color: var(--color-sand);
+  }
+
+  .body {
+    min-width: 0;
+  }
+
+  /* Slotted content lives in the caller's scope, so the shared type
+     steps are declared against this component's own wrapper. */
+  .body :global(.statement) {
+    margin: 0 0 clamp(1.75rem, 3vw, 2.75rem);
+    max-width: 22ch;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2.25rem, 4.6vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .body :global(.statement--sm) {
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    max-width: none;
+  }
+
+  .body :global(.prose) {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 17px;
+    line-height: 1.65;
+    color: inherit;
+  }
+
+  .section--dark .body :global(.prose) {
+    color: rgba(234, 230, 220, 0.86);
+    /* Compensación de superficie oscura: +interlineado y +tracking para
+       el mismo peso perceptivo que la prosa sobre papel. */
+    line-height: 1.72;
+    letter-spacing: 0.005em;
+  }
+
+  .body :global(.actions) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 40px;
+    margin-top: clamp(2rem, 3.5vw, 3rem);
+  }
+
+  @media (max-width: 1023px) {
+    .inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px 0;
+    }
+  }
+</style>

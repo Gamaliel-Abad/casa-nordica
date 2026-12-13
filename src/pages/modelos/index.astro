@@ -1,0 +1,477 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Section from "../../components/Section.astro";
+import DarkClose from "../../components/DarkClose.astro";
+import ActionLink from "../../components/ActionLink.astro";
+import Plate from "../../components/Plate.astro";
+import Measure from "../../components/Measure.astro";
+import { models, leadText } from "../../data/models";
+---
+
+<Layout
+  tone="paper"
+  title="Modelos — Casa Nórdica"
+  description="Tres modelos de vivienda de Casa Nórdica: propuestas arquitectónicas que sirven como punto de partida para una vivienda personalizada en Querétaro y alrededores."
+>
+  <Section label="§ Catálogo" labelledBy="catalogo-title">
+    <h1 id="catalogo-title" class="statement" data-reveal="lines" style="--reveal-i: 1">
+      Tres modelos. Un punto de partida para <em>tu casa</em>
+    </h1>
+    <p class="standfirst" data-reveal style="--reveal-i: 2">
+      Cada modelo es una propuesta arquitectónica: el punto de partida sobre el que
+      diseñamos una vivienda personalizada.
+    </p>
+    <p class="prose" data-reveal style="--reveal-i: 3">
+      No es una casa construida ni un catálogo cerrado, y ninguno de los tres está
+      entregado.
+    </p>
+    <p class="count" data-reveal="soft" style="--reveal-i: 3">03 Modelos</p>
+
+    <ol class="ledger" role="list">
+      {
+        models.map((m, i) => (
+          <li class="ledger__row" data-reveal style={`--reveal-i: ${i}`}>
+            <a class="ledger__link" href={`/modelos/${m.slug}`}>
+              <span class="ledger__n">{m.n}</span>
+
+              <span class="ledger__text">
+                <span class="ledger__name">{m.name}</span>
+                <span class="ledger__fields">
+                  <span class="ledger__field">
+                    <span class="ledger__key">Ciudad de referencia</span>
+                    <span class="ledger__val">{m.city}</span>
+                  </span>
+                  <span class="ledger__field">
+                    <span class="ledger__key">Superficie</span>
+                    <span class="ledger__val">{m.area}</span>
+                    <Measure />
+                  </span>
+                </span>
+              </span>
+
+              <span class="ledger__plate">
+                <Plate
+                  src={m.hero.src}
+                  width={m.hero.width}
+                  height={m.hero.height}
+                  alt={m.hero.alt}
+                  ratio="wide"
+                  variant="thumb"
+                />
+              </span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  <!-- § Comparativa — el cuadro comparativo de la lámina: los tres
+       modelos leídos juntos. Superficie y ciudad son atributos de
+       catálogo (PRODUCT.md), nunca una construcción realizada. -->
+  <Section label="§ Comparativa" tone="sand" labelledBy="comparativa-title">
+    <h2 id="comparativa-title" class="statement statement--sm" data-reveal="lines" style="--reveal-i: 1">
+      Los tres, <em>uno al lado del otro</em>
+    </h2>
+    <p class="prose" data-reveal style="--reveal-i: 2">
+      Comparar es la mejor forma de elegir punto de partida. Leídos juntos, los tres
+      modelos cuentan qué tan distinto puede ser el mismo encargo: una superficie, una
+      ciudad de referencia y una manera de organizar la vida diaria.
+    </p>
+
+    <table class="compare">
+      <thead>
+        <tr data-reveal="soft" style="--reveal-i: 0">
+          <th scope="col"><span class="sr-only">Campo</span></th>
+          {
+            models.map((m) => (
+              <th scope="col">
+                <a class="compare__model" href={`/modelos/${m.slug}`}>
+                  <span class="compare__n">{m.n}</span>
+                  <span class="compare__name">{m.name}</span>
+                </a>
+              </th>
+            ))
+          }
+        </tr>
+      </thead>
+      <tbody>
+        <tr data-reveal="soft" style="--reveal-i: 1">
+          <th scope="row">Superficie</th>
+          {
+            models.map((m) => (
+              <td data-model={m.name}>{m.area}</td>
+            ))
+          }
+        </tr>
+        <tr data-reveal="soft" style="--reveal-i: 2">
+          <th scope="row">Ciudad de referencia</th>
+          {
+            models.map((m) => (
+              <td data-model={m.name}>{m.city}</td>
+            ))
+          }
+        </tr>
+        <tr data-reveal="soft" style="--reveal-i: 3">
+          <th scope="row">Tipo</th>
+          {
+            models.map((m) => (
+              <td data-model={m.name}>Modelo de catálogo</td>
+            ))
+          }
+        </tr>
+        <tr data-reveal="soft" style="--reveal-i: 4">
+          <th scope="row">Nota de partida</th>
+          {
+            models.map((m) => (
+              <td data-model={m.name} class="compare__lead">{leadText(m.lead)}</td>
+            ))
+          }
+        </tr>
+      </tbody>
+    </table>
+
+    <p class="prose compare__note" data-reveal="soft" style="--reveal-i: 5">
+      Superficie y ciudad son atributos de catálogo: miden la partida, no una obra
+      construida. Ninguno de los tres está entregado; cada hoja existe para adaptarse a
+      tu terreno, tu luz y tu manera de vivir.
+    </p>
+  </Section>
+
+  <DarkClose label="§ El estudio" headingId="catalogo-close">
+    El estudio detrás de los tres modelos
+    <Fragment slot="prose">
+      Casa Nórdica diseña vivienda a medida de principio a fin; el catálogo es el primer
+      paso del proyecto.
+    </Fragment>
+    <Fragment slot="actions">
+      <ActionLink href="/estudio" tone="dark">Conocer el estudio</ActionLink>
+    </Fragment>
+  </DarkClose>
+</Layout>
+
+<style>
+  .count {
+    margin: clamp(2rem, 3.5vw, 3rem) 0 clamp(1rem, 1.6vw, 1.5rem);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: right;
+    color: rgba(37, 39, 33, 0.72);
+  }
+
+  /* ---- the ledger: a typographic index, never a grid of cards ------- */
+  .ledger {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .ledger__row {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .ledger__link {
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) clamp(200px, 24vw, 320px);
+    align-items: start;
+    gap: 0 clamp(24px, 3vw, 48px);
+    padding: clamp(24px, 2.6vw, 40px) 0;
+    color: inherit;
+  }
+
+  .ledger__n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1.02;
+    letter-spacing: 0.14em;
+    padding-top: 0.7em;
+  }
+
+  .ledger__text {
+    display: block;
+    min-width: 0;
+  }
+
+  .ledger__name {
+    position: relative;
+    display: inline-block;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2rem, 3.6vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+  }
+
+  .ledger__name::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.06em;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 260ms ease-out;
+  }
+
+  .ledger__link:focus-visible .ledger__name::after {
+    transform: scaleX(1);
+  }
+
+  .ledger__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: clamp(24px, 4vw, 64px);
+    margin-top: clamp(1.25rem, 2vw, 1.75rem);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .ledger__field {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .ledger__key {
+    color: rgba(37, 39, 33, 0.72);
+  }
+
+  .ledger__val {
+    color: var(--color-carbon);
+  }
+
+  .ledger__plate {
+    display: block;
+    overflow: hidden;
+  }
+
+  /* Reveal (Etapa B): the frame is 3:2, so the plate uncovers from the
+     left edge — the wide mask — and settles from --zoom-max, one step
+     behind its row. Only clip-path, transform and opacity move here: the
+     mask can never resize the plate or shift the grid. The hover zoom
+     stays on the image, so the two transforms never compound past the
+     approved 1.02. */
+  :global(html[data-motion]) .ledger__row .ledger__plate {
+    clip-path: inset(0 100% 0 0);
+    transform: scale(var(--zoom-max));
+    transition:
+      clip-path var(--t-editorial) var(--ease-settle),
+      transform var(--t-editorial) var(--ease-settle);
+    transition-delay: min(
+      calc((var(--reveal-i, 0) + 1) * var(--stagger)),
+      var(--stagger-cap)
+    );
+  }
+
+  :global(html[data-motion]) .ledger__row.is-in .ledger__plate {
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+  }
+
+  /* Print has no gate: nothing may print clipped away. */
+  @media print {
+    :global(html[data-motion]) .ledger__row .ledger__plate {
+      clip-path: none !important;
+      transform: none !important;
+    }
+  }
+
+  .ledger__plate :global(img) {
+    transition: transform 260ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .ledger__link:hover .ledger__name::after {
+      transform: scaleX(1);
+    }
+
+    .ledger__link:hover .ledger__plate :global(img) {
+      transform: scale(1.02);
+    }
+  }
+
+  .ledger__link:active {
+    transform: scale(0.995);
+    transition: transform 120ms ease-out;
+  }
+
+  @media (max-width: 767px) {
+    .ledger__link {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 14px;
+    }
+
+    .ledger__n {
+      padding-top: 0;
+    }
+
+    .ledger__plate {
+      order: 9;
+    }
+  }
+
+  /* ---- § Comparativa: el cuadro comparativo -----------------------
+     Un schedule de lámina: campos como filas, modelos como columnas.
+     Reglas de 1px sobre la banda arena; sin cajas, sin radio, sin
+     sombras. Los valores se leen en voz de prosa (17px), los campos en
+     anotación mono. */
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .compare {
+    width: 100%;
+    margin: clamp(2.5rem, 5vw, 4.5rem) 0 0;
+    border-collapse: collapse;
+    table-layout: fixed;
+  }
+
+  .compare th,
+  .compare td {
+    text-align: left;
+    vertical-align: top;
+    padding: clamp(16px, 1.8vw, 24px) 24px clamp(16px, 1.8vw, 24px) 0;
+    border-bottom: 1px solid rgba(37, 39, 33, 0.35);
+  }
+
+  .compare thead th {
+    border-bottom: 1px solid rgba(37, 39, 33, 0.35);
+    padding-bottom: clamp(18px, 2vw, 28px);
+  }
+
+  .compare thead th:first-child,
+  .compare tbody th {
+    width: 220px;
+  }
+
+  .compare tbody th {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 400;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(37, 39, 33, 0.72);
+    padding-top: calc(clamp(16px, 1.8vw, 24px) + 5px);
+  }
+
+  .compare__model {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .compare__n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    color: rgba(37, 39, 33, 0.72);
+  }
+
+  .compare__name {
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(24px, 2.6vw, 40px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .compare td {
+    font-size: 17px;
+    line-height: 1.65;
+  }
+
+  .compare__lead {
+    color: rgba(37, 39, 33, 0.86);
+  }
+
+  .compare__note {
+    margin-top: clamp(1.75rem, 3vw, 2.5rem);
+    color: rgba(37, 39, 33, 0.86);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .compare__model:hover .compare__name {
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 0.12em;
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* El schedule se apila por campo: cada fila lleva sus tres valores,
+       rotulados con el nombre del modelo (data-model). */
+    .compare,
+    .compare tbody,
+    .compare tr,
+    .compare th,
+    .compare td {
+      display: block;
+    }
+
+    .compare thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    .compare tr {
+      padding: clamp(16px, 1.8vw, 24px) 0;
+      border-bottom: 1px solid rgba(37, 39, 33, 0.35);
+    }
+
+    .compare tbody th {
+      width: auto;
+      padding: 0 0 12px;
+      border-bottom: 0;
+    }
+
+    .compare td {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 16px;
+      padding: 4px 0;
+      border-bottom: 0;
+    }
+
+    .compare td::before {
+      content: attr(data-model);
+      flex: none;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      line-height: normal;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(37, 39, 33, 0.72);
+    }
+
+    .compare__lead {
+      display: block;
+    }
+
+    .compare__lead::before {
+      display: block;
+      padding-bottom: 2px;
+    }
+  }
+</style>

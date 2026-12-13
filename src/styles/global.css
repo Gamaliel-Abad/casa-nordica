@@ -1,0 +1,497 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   CASA NÓRDICA — fonts self-hosted (latin only). No third-party host.
+   ------------------------------------------------------------------ */
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-latin-300-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Cormorant Garamond";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/cormorant-garamond-latin-400-italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/dm-sans-latin-500-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/dm-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "DM Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/dm-mono-latin-500-normal.woff2") format("woff2");
+}
+
+/* ------------------------------------------------------------------
+   Tokens. Colour strategy: committed at region scale.
+   Contrast (WCAG): carbon/ivory 12.1:1 · sand on carbon 6.3:1 ·
+   carbon on sand 6.3:1 · olive 3.5:1 -> rules and 24px+ type ONLY.
+   Arena over marfil is 1.9:1 -> never used as text on ivory.
+   ------------------------------------------------------------------ */
+@theme {
+  --color-carbon: #252721;
+  --color-ivory: #eae6dc;
+  --color-sand: #b9a58b;
+  --color-olive: #747b69;
+
+  --font-display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+  --font-sans: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "DM Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* 4px base scale */
+  --spacing-1: 4px;
+  --spacing-2: 8px;
+  --spacing-3: 12px;
+  --spacing-4: 16px;
+  --spacing-6: 24px;
+  --spacing-8: 32px;
+  --spacing-12: 48px;
+  --spacing-16: 64px;
+  --spacing-24: 96px;
+  --spacing-32: 128px;
+  --spacing-44: 176px;
+}
+
+:root {
+  /* page margin: 64px at 1440, never below 24px */
+  --page-margin: clamp(24px, 4.444vw, 64px);
+  /* the site's only ornament: a 1px rule with perpendicular tick ends */
+  --rule: rgba(37, 39, 33, 0.22);
+  --rule-dark: rgba(234, 230, 220, 0.28);
+  --radius: 0;
+
+  /* ----------------------------------------------------------------
+     Motion tokens — Etapa A (fundación), consumidos por la Etapa B.
+     Duración: press 120 · skip-link 160 · state 200 · draw 260 ·
+     normal 380 (escala reservada, sin consumidor) · editorial 700 ·
+     sequence 950 (techo de toda secuencia).
+     ---------------------------------------------------------------- */
+  --t-press: 120ms;
+  --t-skip-link: 160ms;
+  --t-state: 200ms;
+  --t-draw: 260ms;
+  --t-normal: 380ms;
+  --t-editorial: 700ms;
+  --t-sequence: 950ms;
+
+  --ease-settle: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-state: ease-out;
+
+  --rise: 16px;
+  --rise-sm: 12px;
+  --stagger: 70ms;
+  --stagger-cap: 280ms;
+  --zoom-max: 1.02;
+
+  /* Browser chrome belongs to the palette too. Widths are left alone:
+     changing them would move the layout away from the measured comp. */
+  color-scheme: light;
+  scrollbar-color: var(--color-sand) var(--color-carbon);
+}
+
+/* ------------------------------------------------------------------
+   Voz editorial (enmienda 2026-11-17) — «Editorial vivo».
+   La itálica es voz, no decoración: existe sólo en Cormorant Garamond
+   (la 400 italic está autoalojada) y nunca por debajo de 24px. En
+   prosa DM Sans no se usa la itálica — no hay cursiva enviada y la
+   sintética degrada la voz —; ahí el énfasis se logra con estructura.
+   ------------------------------------------------------------------ */
+h1 em,
+h2 em,
+h3 em {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+/* El standfirst: el paso intermedio entre el titular y la prosa que
+   faltaba en la escala de voz. Title-xs en itálica 400, medida corta
+   (34ch) para que la entradilla se lea como entradilla, no como
+   prosa corrida. */
+.standfirst {
+  margin: 0 0 clamp(1.5rem, 2.5vw, 2.25rem);
+  max-width: 34ch;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(24px, 2.2vw, 32px);
+  line-height: 1.3;
+  letter-spacing: 0;
+  color: var(--color-carbon);
+}
+
+/* Los datos se miden: cifras tabulares en todo dato de catálogo. */
+.titleblock__row dd,
+.compare td,
+.ficha__row dd,
+.index__area,
+.ledger__val {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Same steps on mobile, with the tighter stagger ceiling approved for it. */
+@media (max-width: 767px) {
+  :root {
+    --stagger-cap: 210ms;
+  }
+}
+
+::-webkit-scrollbar {
+  background: var(--color-carbon);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--color-sand);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--color-carbon);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-ivory);
+    color: var(--color-carbon);
+    font-family: var(--font-sans);
+    font-size: 17px;
+    line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    /* Butterick: la prosa evita la palabra huérfana en la última línea.
+       Progresivo: un navegador que lo ignora conserva su wrap. */
+    text-wrap: pretty;
+  }
+
+  img {
+    display: block;
+    max-width: 100%;
+  }
+
+  /* <picture> es un envoltorio sin caja: la imagen manda en el layout. */
+  picture {
+    display: contents;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 300;
+    letter-spacing: -0.02em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+
+  dl,
+  dd {
+    margin: 0;
+  }
+
+  ::selection {
+    background: var(--color-carbon);
+    color: var(--color-ivory);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-olive);
+    outline-offset: 3px;
+  }
+
+  *,
+  *::before,
+  *::after {
+    border-radius: var(--radius);
+  }
+}
+
+/* Reduced motion: everything rests, and nothing stays hidden. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ------------------------------------------------------------------
+   Reveal — Etapa B (piloto). Every rule that can hide an element lives
+   under `html[data-motion]`, the attribute the head gate writes before
+   first paint. No gate, no consumer: without JavaScript, without
+   IntersectionObserver, or with `prefers-reduced-motion`, every tagged
+   element renders exactly as authored.
+
+   One observed element per unit (`[data-reveal]`); the class `is-in`
+   is written once by `src/scripts/motion.ts` and never removed.
+   Stagger is expressed per element with `--reveal-i` (0-based) and
+   capped by `--stagger-cap` (280ms desktop, 210ms mobile), so no
+   sequence can outlast the approved budget.
+   ------------------------------------------------------------------ */
+html[data-motion] [data-reveal] {
+  opacity: 0;
+  transform: translateY(var(--rise));
+  transition:
+    opacity var(--t-editorial) var(--ease-settle),
+    transform var(--t-editorial) var(--ease-settle);
+  transition-delay: min(calc(var(--reveal-i, 0) * var(--stagger)), var(--stagger-cap));
+}
+
+html[data-motion] [data-reveal].is-in {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ---- Variants (Etapa C) ------------------------------------------
+   "soft": etiquetas y meta en --rise-sm (12px), como declara el spec.
+   Sólo cambia la distancia; opacidad, tiempos y delay heredan. */
+html[data-motion] [data-reveal="soft"] {
+  transform: translateY(var(--rise-sm));
+}
+
+html[data-motion] [data-reveal="soft"].is-in {
+  transform: translateY(0);
+}
+
+/* ---- Image masks (familia 2 del spec) ----------------------------
+   La placa se descubre con clip-path en la dirección de su encuadre y
+   su imagen se asienta desde --zoom-max (1.02), 700 ms --ease-settle.
+
+   El clip vive SIEMPRE en los hijos, nunca en el elemento observado:
+   un objetivo recortado a área visible cero nunca "intersecta" para el
+   IntersectionObserver (ratio 0, isIntersecting false) y el reveal
+   moriría en deadlock. El scale vive sólo en el <img> hijo, nunca en
+   el marco: un marco a sangre escalado crece el área de scroll del
+   documento (mismo patrón que las placas del ledger de la Etapa B).
+   Sin gate el elemento se pinta tal cual está autoreado. */
+html[data-motion] [data-reveal="mask-h"] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+html[data-motion] [data-reveal="mask-h"] > * {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path var(--t-editorial) var(--ease-settle);
+  transition-delay: min(calc(var(--reveal-i, 0) * var(--stagger)), var(--stagger-cap));
+}
+
+html[data-motion] [data-reveal="mask-h"].is-in > * {
+  clip-path: inset(0 0 0 0);
+}
+
+html[data-motion] [data-reveal="mask-h"] > img,
+html[data-motion] [data-reveal="mask-h"] > picture > img {
+  transform: scale(var(--zoom-max));
+  transition:
+    clip-path var(--t-editorial) var(--ease-settle),
+    transform var(--t-editorial) var(--ease-settle);
+  transition-delay: min(calc(var(--reveal-i, 0) * var(--stagger)), var(--stagger-cap));
+}
+
+html[data-motion] [data-reveal="mask-h"].is-in > img,
+html[data-motion] [data-reveal="mask-h"].is-in > picture > img {
+  transform: scale(1);
+}
+
+html[data-motion] [data-reveal="mask-v"] {
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+
+html[data-motion] [data-reveal="mask-v"] > * {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--t-editorial) var(--ease-settle);
+  transition-delay: min(calc(var(--reveal-i, 0) * var(--stagger)), var(--stagger-cap));
+}
+
+html[data-motion] [data-reveal="mask-v"].is-in > * {
+  clip-path: inset(0 0 0 0);
+}
+
+html[data-motion] [data-reveal="mask-v"] > img,
+html[data-motion] [data-reveal="mask-v"] > picture > img {
+  transform: scale(var(--zoom-max));
+  transition:
+    clip-path var(--t-editorial) var(--ease-settle),
+    transform var(--t-editorial) var(--ease-settle);
+  transition-delay: min(calc(var(--reveal-i, 0) * var(--stagger)), var(--stagger-cap));
+}
+
+html[data-motion] [data-reveal="mask-v"].is-in > img,
+html[data-motion] [data-reveal="mask-v"].is-in > picture > img {
+  transform: scale(1);
+}
+
+/* ---- Line-masked titles (intensificación de la familia 3) ---------
+   El titular se parte en líneas medidas en runtime (sólo con el gate
+   abierto) y cada línea se descubre desde abajo dentro de su propia
+   máscara. El retardo continúa la secuencia de la sección
+   (--reveal-i del titular + --ln-i de cada línea), con el mismo tope.
+   El padding/mask absorbe los descendentes de Cormorant (line-height
+   0.95–1.05) para que nada se recorte. */
+html[data-motion] [data-reveal="lines"] {
+  opacity: 0;
+  transform: none;
+  transition: none;
+}
+
+html[data-motion] [data-reveal="lines"].lines-ready {
+  opacity: 1;
+}
+
+html[data-motion] [data-reveal="lines"] .ln {
+  display: block;
+  overflow: hidden;
+  padding: 0.06em 0 0.14em;
+  margin: -0.06em 0 -0.14em;
+}
+
+html[data-motion] [data-reveal="lines"] .ln__i {
+  display: block;
+  transform: translateY(calc(100% + 0.25em));
+  transition: transform var(--t-editorial) var(--ease-settle);
+  transition-delay: min(
+    calc((var(--reveal-i, 0) + var(--ln-i, 0)) * var(--stagger)),
+    var(--stagger-cap)
+  );
+}
+
+html[data-motion] [data-reveal="lines"].is-in .ln__i {
+  transform: translateY(0);
+}
+
+/* ------------------------------------------------------------------
+   View Transitions — transición entre páginas (aprobada 2026-11-17).
+   El documento saliente se retira en 180 ms (la salida responde antes
+   que la entrada) y el entrante se asienta desde 12 px con
+   --ease-settle en 380 ms: continuidad espacial al recorrer el
+   catálogo. Sin soporte de View Transitions, la navegación normal
+   queda intacta; con movimiento reducido, sólo el cross-fade nativo.
+   ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-old(root) {
+    animation: vt-out 180ms ease-out both;
+  }
+
+  ::view-transition-new(root) {
+    animation: vt-in 380ms var(--ease-settle) both;
+  }
+}
+
+@keyframes vt-out {
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes vt-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+
+/* ---- The ornament draws itself ------------------------------------
+   The one ornament — a 1px rule with perpendicular tick ends — opens
+   from its right-hand tick toward the LEFT, once, with the row that
+   carries it: transform only, so the layout box never changes and the
+   resting state (scaleX(1) = identity) stays pixel-identical to the
+   approved comp.
+
+   Why scaleX and not clip-path: `inset(0)` clips to the 1px border box
+   and would eat the 11px tick ends; negative insets only recover them
+   by making the left tick pop in at the end of a wipe.
+
+   The delay is the row's own stagger plus 200ms, so each bar starts
+   after its row has visibly settled (ease-settle is ~78% at 200ms) and
+   still finishes before it: 280+200+260 = 740ms desktop, 670ms mobile,
+   both under the 950ms sequence ceiling.
+
+   Scoped to a reveal row on purpose — a `.measure` with no row above it
+   (a future one) never collapses. No gate, no consumer: without
+   JavaScript, with reduced motion, or in print, the bar is drawn. */
+html[data-motion] .index__row .measure,
+html[data-motion] .ledger__row .measure {
+  transform: scaleX(0);
+  transform-origin: 100% 50%;
+  transition: transform var(--t-draw) var(--ease-settle);
+  transition-delay: calc(
+    min(calc(var(--reveal-i, 0) * var(--stagger)), var(--stagger-cap)) + 200ms
+  );
+}
+
+html[data-motion] .index__row.is-in .measure,
+html[data-motion] .ledger__row.is-in .measure {
+  transform: scaleX(1);
+}
+
+/* Paper has no gate: nothing may ever print at zero opacity, and no
+   mask may print clipped away. */
+@media print {
+  [data-reveal] {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  [data-reveal] > img,
+  [data-reveal] > picture > img {
+    transform: none !important;
+  }
+  /* The masks live on the children; release every one of them. */
+  [data-reveal] > * {
+    clip-path: none !important;
+  }
+  /* The line boxes of a split title keep their own transform. */
+  .ln__i {
+    transform: none !important;
+  }
+  /* The row's rule above does not reach its descendants: the bar keeps
+     its own transform, so it is released here too. */
+  .measure {
+    transform: none !important;
+  }
+}

@@ -1,0 +1,97 @@
+---
+interface Props {
+  src: string;
+  width: number;
+  height: number;
+  alt: string;
+  caption?: string;
+  /** natural keeps the source aspect; tall/wide crop to a fixed frame. */
+  ratio?: "natural" | "tall" | "wide";
+  loading?: "eager" | "lazy";
+  priority?: boolean;
+  /** Etapa C — reveal de la familia 2 (máscara de imagen) en la dirección
+   *  del encuadre. Sin la prop, la placa no participa del reveal. */
+  reveal?: "mask-h" | "mask-v";
+  revealIndex?: number;
+  /** "thumb" sirve la derivada 640w (`-t`) cuando el render es pequeño. */
+  variant?: "full" | "thumb";
+}
+
+const {
+  src,
+  width,
+  height,
+  alt,
+  caption,
+  ratio = "natural",
+  loading = "lazy",
+  priority = false,
+  reveal,
+  revealIndex,
+  variant = "full",
+} = Astro.props;
+
+/* Entrega optimizada: WebP como primario y el JPG recomprimido como
+   fallback dentro de <picture>. Ambas rutas se derivan del src original. */
+const file = variant === "thumb" ? src.replace(/\.jpg$/, "-t.jpg") : src;
+const webp = file.replace(/\.jpg$/, ".webp");
+---
+
+<figure
+  class="plate"
+  data-reveal={reveal}
+  style={revealIndex === undefined ? undefined : `--reveal-i: ${revealIndex}`}
+>
+  <picture>
+    <source type="image/webp" srcset={webp} />
+    <img
+      class={`frame frame--${ratio}`}
+      src={file}
+      width={width}
+      height={height}
+      alt={alt}
+      loading={loading}
+      decoding="async"
+      fetchpriority={priority ? "high" : undefined}
+    />
+  </picture>
+  {caption && <figcaption>{caption}</figcaption>}
+</figure>
+
+<style>
+  .plate {
+    margin: 0;
+    min-width: 0;
+  }
+
+  .frame {
+    display: block;
+    width: 100%;
+    background: rgba(37, 39, 33, 0.08);
+    object-fit: cover;
+  }
+
+  .frame--natural {
+    height: auto;
+  }
+
+  .frame--tall {
+    aspect-ratio: 4 / 5;
+    object-position: 50% 45%;
+  }
+
+  .frame--wide {
+    aspect-ratio: 3 / 2;
+    object-position: 50% 50%;
+  }
+
+  figcaption {
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: currentColor;
+  }
+</style>

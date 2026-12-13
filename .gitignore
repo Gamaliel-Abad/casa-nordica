@@ -1,0 +1,46 @@
+# Build de Astro
+dist/
+.astro/
+
+# Dependencias
+node_modules/
+
+# Variables de entorno
+.env
+.env.*
+!.env.example
+
+# Logs y sistema
+*.log
+.DS_Store
+
+# Playwright y QA
+.playwright-mcp/
+playwright-report/
+test-results/
+blob-report/
+playwright/.cache/
+.playwright/
+playwright.config.ts
+playwright.local.config.ts
+
+# Herramientas y material de trabajo
+.agents/
+.devin/
+.impeccable/
+.opencode/
+.vscode/
+Nuevas_Imagenes/
+_imagenes_anteriores/
+scripts/
+tests/
+
+# Documentos internos y capturas sueltas
+AGENTS.md
+DESIGN.md
+PRODUCT.md
+opencode.jsonc
+skills-lock.json
+/*.png
+/*.jpg
+/*.jpeg

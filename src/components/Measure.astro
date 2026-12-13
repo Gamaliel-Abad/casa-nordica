@@ -1,0 +1,45 @@
+---
+/** The system's one ornament: a 1px rule with perpendicular tick ends. */
+interface Props {
+  width?: "sm" | "md";
+}
+
+const { width = "sm" } = Astro.props;
+---
+
+<span class:list={["measure", `measure--${width}`]} aria-hidden="true"></span>
+
+<style>
+  .measure {
+    position: relative;
+    display: block;
+    height: 1px;
+    background: currentColor;
+  }
+
+  .measure--sm {
+    width: clamp(84px, 8vw, 104px);
+  }
+
+  .measure--md {
+    width: clamp(140px, 14vw, 200px);
+  }
+
+  .measure::before,
+  .measure::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    width: 1px;
+    height: 11px;
+    background: currentColor;
+  }
+
+  .measure::before {
+    left: 0;
+  }
+
+  .measure::after {
+    right: 0;
+  }
+</style>

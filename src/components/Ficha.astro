@@ -1,0 +1,66 @@
+---
+interface Props {
+  rows: { label: string; value: string }[];
+  tone?: "paper" | "dark";
+}
+
+const { rows, tone = "paper" } = Astro.props;
+---
+
+<dl class:list={["ficha", `ficha--${tone}`]}>
+  {
+    rows.map((row, i) => (
+      <div class="ficha__row" data-reveal="soft" style={`--reveal-i: ${i}`}>
+        <dt>{row.label}</dt>
+        <dd>{row.value}</dd>
+      </div>
+    ))
+  }
+</dl>
+
+<style>
+  .ficha {
+    margin: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .ficha--dark {
+    border-top-color: var(--rule-dark);
+  }
+
+  .ficha__row {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 13px 0;
+    border-bottom: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .ficha--dark .ficha__row {
+    border-bottom-color: var(--rule-dark);
+  }
+
+  .ficha__row dt {
+    margin: 0;
+    color: rgba(37, 39, 33, 0.72);
+  }
+
+  .ficha__row dd {
+    margin: 0;
+    text-align: right;
+    color: var(--color-carbon);
+  }
+
+  .ficha--dark .ficha__row dt {
+    color: var(--color-sand);
+  }
+
+  .ficha--dark .ficha__row dd {
+    color: var(--color-ivory);
+  }
+</style>

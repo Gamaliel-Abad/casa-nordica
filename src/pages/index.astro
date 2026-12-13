@@ -1,0 +1,997 @@
+---
+import { getImage } from "astro:assets";
+import Layout from "../layouts/Layout.astro";
+import heroPlate from "../../assets/plates/hero-plate.jpg";
+
+/* La placa de portada vive en assets/ (fuente del pipeline): reemplazar
+   ese archivo es lo que cambia el hero. Astro lo entrega en WebP, y los
+   dos anchos evitan que un teléfono baje la variante de escritorio. */
+const renderedHero = await getImage({
+  src: heroPlate,
+  format: "webp",
+  quality: 80,
+  width: 2400,
+  widths: [400, 800, 1600, 2400],
+});
+const heroImage = renderedHero.src;
+const heroSrcSet = renderedHero.srcSet.attribute;
+
+/* Entrega optimizada: derivados WebP (primario) y JPG (fallback) de
+   `public/images/`, con miniaturas `-t` de 640w para los renders
+   pequeños del catálogo. */
+const webpOf = (src: string) => src.replace(/\.jpg$/, ".webp");
+const thumbOf = (src: string) => src.replace(/\.jpg$/, "-t.jpg");
+const thumbWebpOf = (src: string) => src.replace(/\.jpg$/, "-t.webp");
+
+/* Catalog models. Superficie and Ciudad de referencia are catalog
+   attributes (see PRODUCT.md) — never framed as built work. */
+const models = [
+  {
+    n: "01",
+    slug: "casa-umbral",
+    name: "Casa Umbral",
+    city: "Querétaro",
+    area: "245 m²",
+    img: "/images/projects/casa-umbral.jpg",
+    w: 1680,
+    h: 1680,
+    pos: "50% 60%",
+  },
+  {
+    n: "02",
+    slug: "casa-olivo",
+    name: "Casa Olivo",
+    city: "San Miguel de Allende",
+    area: "310 m²",
+    img: "/images/projects/casa-olivo.jpg",
+    w: 1500,
+    h: 1000,
+    pos: "50% 50%",
+  },
+  {
+    n: "03",
+    slug: "casa-horizonte",
+    name: "Casa Horizonte",
+    city: "Juriquilla",
+    area: "190 m²",
+    img: "/images/projects/casa-horizonte.jpg",
+    w: 2560,
+    h: 1440,
+    pos: "50% 50%",
+  },
+];
+
+const notes = [
+  {
+    n: "01",
+    title: "Luz",
+    body: "La orientación decide antes que el plano: dónde entra el sol, dónde se queda la sombra y a qué hora se usa cada estancia.",
+  },
+  {
+    n: "02",
+    title: "Materia",
+    body: "Concreto, piedra y madera en su estado reconocible. Nada que finja ser lo que no es.",
+  },
+  {
+    n: "03",
+    title: "Entorno",
+    body: "El terreno no se corrige, se lee: el volumen se coloca donde el terreno ya tenía sentido.",
+  },
+];
+---
+
+<Layout tone="over-image" preloadImage={heroImage} preloadImageSet={heroSrcSet}>
+  <section class="hero" aria-labelledby="hero-title">
+    <img
+      class="hero__plate"
+      src={heroImage}
+      srcset={heroSrcSet}
+      sizes="100vw"
+      width="2400"
+      height="1601"
+      alt="Visualización de una vivienda de dos niveles al atardecer: fachada de estuco, ventanales de piso a techo, banda de madera y jardín seco con agaves y grava."
+      fetchpriority="high"
+      decoding="async"
+    />
+
+    <!-- Functional legibility layer, not decoration. -->
+    <div class="hero__scrim" aria-hidden="true"></div>
+
+    <div class="hero__block">
+      <p class="hero__kicker" data-reveal="soft" style="--reveal-i: 0">Estudio de arquitectura residencial — Querétaro, México</p>
+
+      <h1 id="hero-title" class="hero__title" data-reveal="lines" style="--reveal-i: 1">Tu casa empieza<br />con un modelo</h1>
+
+      <p class="hero__lead" data-reveal style="--reveal-i: 3">
+        Tres propuestas de arquitectura contemporánea que adaptamos a tu terreno, tu luz
+        y tu manera de vivir.
+      </p>
+
+      <div class="hero__actions" data-reveal style="--reveal-i: 4">
+        <a class="act act--primary" href="/modelos">Explorar el catálogo<span class="act__mark" aria-hidden="true"></span></a>
+        <a class="act act--secondary" href="/estudio">Conocer el estudio<span class="act__mark" aria-hidden="true"></span></a>
+      </div>
+    </div>
+
+    <aside class="hero__block-title" aria-label="Datos de la hoja">
+      <dl class="titleblock">
+        <div class="titleblock__row">
+          <dt>Catálogo</dt>
+          <dd>03 modelos</dd>
+        </div>
+        <div class="titleblock__row">
+          <dt>Superficie</dt>
+          <dd>190 — 310 m²</dd>
+        </div>
+        <div class="titleblock__row">
+          <dt>Ciudad</dt>
+          <dd>Querétaro, Méx.</dd>
+        </div>
+      </dl>
+
+      <p class="folio">
+        <span class="folio__n">01 / 05</span>
+        <span class="cota" aria-hidden="true"></span>
+      </p>
+    </aside>
+  </section>
+
+  <!-- §01 — the quiet screen. No image; whitespace is the design. -->
+  <section class="section" aria-labelledby="enfoque-title">
+    <div class="section__inner">
+      <p class="section__label" data-reveal="soft" style="--reveal-i: 0">§ 01 — Enfoque</p>
+      <div class="section__body">
+        <h2 id="enfoque-title" class="statement" data-reveal="lines" style="--reveal-i: 1">
+          Un modelo no es una casa cerrada. Es el punto de partida de la <em>tuya</em>.
+        </h2>
+        <p class="standfirst" data-reveal style="--reveal-i: 2">
+          Casa Nórdica diseña vivienda a medida de principio a fin.
+        </p>
+        <p class="prose" data-reveal style="--reveal-i: 3">
+          Los tres modelos del catálogo fijan una forma de vivir y, a partir de ahí, se
+          ajustan al terreno, a la orientación y a quien los va a habitar.
+        </p>
+        <p class="prose" data-reveal style="--reveal-i: 4">
+          El catálogo se lee como una publicación: cada modelo tiene su hoja, con su
+          superficie y su ciudad de referencia. Lo que cambia de una casa a otra no está
+          impreso aquí —está en tu terreno y en tu manera de vivir— y se dibuja en la
+          conversación con el estudio.
+        </p>
+        <p class="section__action" data-reveal style="--reveal-i: 5">
+          <a class="link-draw" href="/estudio">Conocer el estudio</a>
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- §02 — the signature: a typographic index, not a card grid. -->
+  <section class="section section--tight-top" aria-labelledby="catalogo-title">
+    <div class="section__inner">
+      <p class="section__label" data-reveal="soft" style="--reveal-i: 0">§ 02 — Catálogo</p>
+      <div class="section__body">
+        <h2 id="catalogo-title" class="statement statement--sm" data-reveal="lines" style="--reveal-i: 1">Tres modelos</h2>
+
+        <ol class="index" role="list">
+          {
+            models.map((m, i) => (
+              <li class="index__row" data-reveal style={`--reveal-i: ${i}`}>
+                <a class="index__link" href={`/modelos/${m.slug}`}>
+                  <span class="index__n">{m.n}</span>
+                  <span class="index__name">{m.name}</span>
+                  <span class="index__meta">
+                    <span class="index__city">{m.city}</span>
+                    <span class="index__figures">
+                      <span class="index__area">{m.area}</span>
+                      <span class="measure" aria-hidden="true" />
+                    </span>
+                  </span>
+                  <span class="index__plate" aria-hidden="true">
+                    <picture>
+                      <source
+                        type="image/webp"
+                        srcset={`${thumbWebpOf(m.img)} 640w, ${webpOf(m.img)} ${m.w}w`}
+                        sizes="(max-width: 1023px) 100vw, 190px"
+                      />
+                      <img
+                        src={thumbOf(m.img)}
+                        srcset={`${thumbOf(m.img)} 640w, ${m.img} ${m.w}w`}
+                        sizes="(max-width: 1023px) 100vw, 190px"
+                        width={m.w}
+                        height={m.h}
+                        alt=""
+                        loading="lazy"
+                        decoding="async"
+                        style={`object-position: ${m.pos}`}
+                      />
+                    </picture>
+                  </span>
+                </a>
+              </li>
+            ))
+          }
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- §03 — the one full-bleed Arena band: colour commits at region scale. -->
+  <section class="section section--sand" aria-labelledby="materiales-title">
+    <div class="section__inner">
+      <p class="section__label" data-reveal="soft" style="--reveal-i: 0">§ 03 — Materiales</p>
+      <div class="section__body">
+        <h2 id="materiales-title" class="statement statement--sm" data-reveal="lines" style="--reveal-i: 1">Luz, materia y entorno</h2>
+
+        <div class="plates">
+          <figure class="plate plate--tall" data-reveal="mask-v" style="--reveal-i: 0">
+            <picture>
+              <source type="image/webp" srcset="/images/details/detalle-concreto.webp" />
+              <img
+                src="/images/details/detalle-concreto.jpg"
+                width="1872"
+                height="1248"
+                alt="Muro de concreto aparente con textura de cimbra, juntas y huecos de tirante, bajo una sombra diagonal."
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <figcaption>Fig. 01 — Concreto</figcaption>
+          </figure>
+          <figure class="plate plate--wide" data-reveal="mask-h" style="--reveal-i: 1">
+            <picture>
+              <source type="image/webp" srcset="/images/details/detalle-madera.webp" />
+              <img
+                src="/images/details/detalle-madera.jpg"
+                width="1600"
+                height="1200"
+                alt="Celosía de listones de roble con sombra diagonal sobre un muro de cal y vegetación al fondo."
+                loading="lazy"
+                decoding="async"
+              />
+            </picture>
+            <figcaption>Fig. 02 — Madera</figcaption>
+          </figure>
+        </div>
+
+        <ul class="notes" role="list">
+          {
+            notes.map((note, i) => (
+              <li class="notes__item" data-reveal style={`--reveal-i: ${i}`}>
+                <span class="notes__n">{note.n}</span>
+                <h3 class="notes__title">{note.title}</h3>
+                <p class="notes__body">{note.body}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- §04 — the dark close. Every CTA lands on a route that exists. -->
+  <section class="section section--dark" aria-labelledby="cierre-title">
+    <div class="section__inner">
+      <p class="section__label" data-reveal="soft" style="--reveal-i: 0">§ 04 — Siguiente paso</p>
+      <div class="section__body">
+        <h2 id="cierre-title" class="statement" data-reveal="lines" style="--reveal-i: 1">Elige el <em>punto de partida</em>.</h2>
+        <p class="prose prose--dark" data-reveal style="--reveal-i: 2">
+          Tres modelos, una sola manera de empezar: verlos completos y decidir cuál se
+          parece a la casa que tienes en mente.
+        </p>
+        <div class="hero__actions" data-reveal style="--reveal-i: 3">
+          <a class="act act--primary" href="/modelos">Ver el catálogo<span class="act__mark" aria-hidden="true"></span></a>
+          <a class="act act--secondary" href="/estudio">Conocer el estudio<span class="act__mark" aria-hidden="true"></span></a>
+        </div>
+      </div>
+    </div>
+  </section>
+</Layout>
+
+<style>
+  .hero {
+    position: relative;
+    height: 100svh;
+    min-height: 560px;
+    overflow: hidden;
+    background: var(--color-carbon);
+    isolation: isolate;
+  }
+
+  .hero__plate {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 55%;
+  }
+
+  /* Functional legibility scrim. The stops are measured in PIXELS FROM THE
+     BOTTOM, not in %, because the text block they protect is anchored in px
+     from the bottom: with %-based stops the kicker and the headline climbed
+     out of the gradient as the viewport got shorter or the text got bigger
+     (measured: kicker 0.67:1 at 1440x768 and 0.43:1 at 1440x600, headline
+     0.82:1 at 1440x600). The px values below reproduce the approved profile
+     exactly at 1440x900, so the comp does not move. */
+  .hero__scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(37, 39, 33, 0.92) 0px,
+      rgba(37, 39, 33, 0.76) 216px,
+      rgba(37, 39, 33, 0.9) 360px,
+      rgba(37, 39, 33, 0.9) 495px,
+      rgba(37, 39, 33, 0) 576px
+    );
+  }
+
+  /* ---- bottom-left stack ---------------------------------------- */
+  .hero__block {
+    position: absolute;
+    left: var(--page-margin);
+    bottom: var(--page-margin);
+    max-width: 820px;
+    color: var(--color-ivory);
+    z-index: 2;
+  }
+
+  .hero__kicker {
+    margin: 0 0 26px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-sand);
+  }
+
+  .hero__title {
+    margin: 0 0 22px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(48px, 8.611vw, 128px);
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    color: var(--color-ivory);
+  }
+
+  .hero__lead {
+    margin: 0 0 34px;
+    max-width: 44ch;
+    font-size: clamp(17px, 1.32vw, 19px);
+    line-height: 1.5;
+    color: rgba(234, 230, 220, 0.86);
+  }
+
+  .hero__actions {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .act {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    padding-bottom: 7px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .act__mark {
+    width: 4px;
+    height: 4px;
+    flex: none;
+    background: currentColor;
+    transform: translateY(-0.06em);
+    transition: transform 160ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .act:hover .act__mark {
+      transform: translate(2px, -0.06em) scale(1.45);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .act__mark {
+      transition: none;
+    }
+
+    .act:hover .act__mark {
+      transform: translateY(-0.06em);
+    }
+  }
+
+  .act--primary::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(1);
+    transform-origin: left;
+    transition: background-color 200ms ease-out;
+  }
+
+  .act--secondary {
+    color: rgba(234, 230, 220, 0.7);
+    transition: color 200ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .act--primary:hover::after {
+      background-color: var(--color-sand);
+    }
+    .act--secondary:hover {
+      color: var(--color-ivory);
+    }
+  }
+
+  .act:active {
+    transform: scale(0.98);
+    transition: transform 120ms ease-out;
+  }
+
+  /* ---- bottom-right title block ---------------------------------- */
+  /* Bottom edge tuned so the folio's tick line lands on the comp's
+     measured y829 (block bottom 837, folio line-height normal = 14px,
+     cota centred inside it) and the title block's ink starts at y734. */
+  .hero__block-title {
+    position: absolute;
+    right: var(--page-margin);
+    bottom: calc(var(--page-margin) - 1px);
+    color: var(--color-ivory);
+    text-align: right;
+    z-index: 2;
+  }
+
+  .titleblock__row {
+    display: flex;
+    justify-content: flex-end;
+    gap: 24px;
+    padding: 5px 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .titleblock__row dt {
+    color: var(--color-sand);
+  }
+
+  .titleblock__row dd {
+    min-width: 132px;
+    text-align: right;
+    color: var(--color-ivory);
+  }
+
+  .folio {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    margin: 25px 0 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  /* The site's one signature: a rule with perpendicular tick ends. */
+  .cota {
+    position: relative;
+    display: block;
+    width: 150px;
+    height: 1px;
+    background: var(--color-ivory);
+  }
+
+  .cota::before,
+  .cota::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    width: 1px;
+    height: 11px;
+    background: var(--color-ivory);
+  }
+  .cota::before {
+    left: 0;
+  }
+  .cota::after {
+    right: 0;
+  }
+
+  /* =================================================================
+     Sections below the fold — same system: radius 0, no shadow,
+     no gradient, hairlines only, nothing that moves on scroll.
+     ================================================================= */
+  .section {
+    padding-block: clamp(4.5rem, 9vw, 9rem);
+  }
+
+  .section--tight-top {
+    padding-top: 0;
+  }
+
+  .section--sand {
+    background: var(--color-sand);
+    color: var(--color-carbon);
+  }
+
+  .section--dark {
+    background: var(--color-carbon);
+    color: var(--color-ivory);
+  }
+
+  .section__inner {
+    padding-inline: var(--page-margin);
+    display: grid;
+    grid-template-columns: 180px minmax(0, 1fr);
+    gap: 0 56px;
+    align-items: start;
+  }
+
+  .section__label {
+    margin: 6px 0 0;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-carbon);
+  }
+
+  /* Carbon on sand is 6.3:1; a tinted label would drop to 3.9:1 and fail AA. */
+  .section--sand .section__label {
+    color: var(--color-carbon);
+  }
+
+  .section--dark .section__label {
+    color: var(--color-sand);
+  }
+
+  .section__body {
+    min-width: 0;
+  }
+
+  .statement {
+    margin: 0 0 clamp(1.75rem, 3vw, 2.75rem);
+    max-width: 22ch;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2.25rem, 4.6vw, 4.25rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  .statement--sm {
+    font-size: clamp(2rem, 3.4vw, 3.25rem);
+    max-width: none;
+  }
+
+  .prose {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 17px;
+    line-height: 1.65;
+    color: var(--color-carbon);
+  }
+
+  .prose--dark {
+    color: rgba(234, 230, 220, 0.86);
+    /* Compensación de superficie oscura: +interlineado y +tracking para
+       el mismo peso perceptivo que la prosa sobre papel. */
+    line-height: 1.72;
+    letter-spacing: 0.005em;
+  }
+
+  .section__action {
+    margin: clamp(1.75rem, 3vw, 2.5rem) 0 0;
+  }
+
+  /* Text link: the underline draws. */
+  .link-draw {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 7px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+
+  .link-draw::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(1);
+    transform-origin: left;
+    transition: background-color 200ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .link-draw:hover::after {
+      background-color: var(--color-olive);
+    }
+  }
+
+  /* ---- §02 index -------------------------------------------------- */
+  .index {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .index__row {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .index__link {
+    position: relative;
+    display: grid;
+    grid-template-columns: 64px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 0 24px;
+    padding: clamp(22px, 2.6vw, 36px) 0;
+  }
+
+  .index__n {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    color: var(--color-carbon);
+  }
+
+  .index__name {
+    position: relative;
+    display: inline-block;
+    justify-self: start;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(2rem, 3.6vw, 3.5rem);
+    line-height: 1.02;
+    letter-spacing: -0.02em;
+    color: var(--color-carbon);
+  }
+
+  .index__name::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -0.06em;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    /* Asimetría de salida: el subrayado se retira más rápido de lo que
+       se dibuja (200ms state vs 260ms draw) — el sistema responde antes
+       cuando el gesto se acaba. */
+    transition: transform var(--t-state) var(--ease-state);
+  }
+
+  .index__link:focus-visible .index__name::after {
+    transform: scaleX(1);
+    transition: transform var(--t-draw) var(--ease-settle);
+  }
+
+  .index__meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-align: right;
+    color: var(--color-carbon);
+    white-space: nowrap;
+  }
+
+  .index__figures {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 7px;
+  }
+
+  /* The thesis, restated at catalogue scale: the area is measured,
+     not reported. Same ticked rule as the hero's folio cota. */
+  .measure {
+    position: relative;
+    display: block;
+    width: clamp(84px, 8vw, 104px);
+    height: 1px;
+    background: currentColor;
+  }
+
+  .measure::before,
+  .measure::after {
+    content: "";
+    position: absolute;
+    top: -5px;
+    width: 1px;
+    height: 11px;
+    background: currentColor;
+  }
+
+  .measure::before {
+    left: 0;
+  }
+
+  .measure::after {
+    right: 0;
+  }
+
+  /* The reveal: one plate per row, anchored right, never over the meta.
+     The desktop frame is 4:5, so the plate uncovers from the bottom edge
+     upward — the tall mask of the approved vocabulary. The mask is
+     clip-path only: it can never move, resize or reflow the row. */
+  /* The reveal: one plate per row, in the empty margin rail — the plate
+     is pinned beside its row like a figure on the drawing sheet. It can
+     never cross a rule, the name or the meta: the rail is whitespace.
+     A 1px hairline frames it as a plate, not a pasted crop. */
+  .index__plate {
+    position: absolute;
+    left: calc(-1 * (180px + 56px));
+    top: 50%;
+    width: 140px;
+    aspect-ratio: 4 / 5;
+    transform: translateY(-50%);
+    border: 1px solid var(--rule);
+    background: rgba(37, 39, 33, 0.06);
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+    transition:
+      opacity var(--t-state) var(--ease-state),
+      clip-path var(--t-state) var(--ease-state);
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .index__plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Focus reveals the plate on any pointer type — never gate a focus
+     state behind a hover media query. */
+  .index__link:focus-visible .index__plate {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .index__link:hover .index__plate {
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+    .index__link:hover .index__name::after {
+      transform: scaleX(1);
+      transition: transform var(--t-draw) var(--ease-settle);
+    }
+  }
+
+  .index__link:active {
+    transform: scale(0.995);
+    transition: transform 120ms ease-out;
+  }
+
+  /* ---- §03 material band ------------------------------------------ */
+  .plates {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(20px, 3vw, 48px);
+    align-items: end;
+    margin-bottom: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  .plate {
+    margin: 0;
+  }
+
+  .plate img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    background: rgba(37, 39, 33, 0.08);
+  }
+
+  .plate--tall img {
+    aspect-ratio: 4 / 5;
+    object-position: 50% 45%;
+  }
+
+  .plate--wide img {
+    aspect-ratio: 3 / 2;
+    object-position: 50% 50%;
+  }
+
+  .plate figcaption {
+    margin-top: 12px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-carbon);
+  }
+
+  .notes {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0 clamp(24px, 3vw, 48px);
+    border-top: 1px solid rgba(37, 39, 33, 0.35);
+  }
+
+  .notes__item {
+    padding-top: clamp(1.25rem, 2vw, 1.75rem);
+  }
+
+  .notes__n {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: normal;
+    letter-spacing: 0.14em;
+    color: var(--color-carbon);
+  }
+
+  .notes__title {
+    margin: 10px 0 8px;
+    font-family: var(--font-display);
+    font-weight: 300;
+    font-size: clamp(1.5rem, 2.2vw, 2rem);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+  }
+
+  .notes__body {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.65;
+    color: rgba(37, 39, 33, 0.86);
+  }
+
+  /* ---- §04 dark close --------------------------------------------- */
+  .section--dark .statement {
+    color: var(--color-ivory);
+  }
+
+  .section--dark .hero__actions {
+    margin-top: clamp(2rem, 3.5vw, 3rem);
+  }
+
+  /* ---- responsive -------------------------------------------------- */
+  @media (max-width: 1023px) {
+    .section__inner {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 20px 0;
+    }
+    .plates {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .notes {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+    .notes__item {
+      padding-bottom: clamp(1.25rem, 2vw, 1.75rem);
+      border-bottom: 1px solid rgba(37, 39, 33, 0.35);
+    }
+    .notes__item:last-child {
+      border-bottom: 0;
+    }
+    .index__plate {
+      position: static;
+      grid-column: 1 / -1;
+      width: 100%;
+      aspect-ratio: 3 / 2;
+      transform: none;
+      margin-top: 18px;
+      border: 0;
+      opacity: 1;
+      clip-path: inset(0 0 0 0);
+    }
+
+    /* With the gate open the plate waits, clipped, for its row; then it
+       uncovers left to right — the wide mask, matching the 3:2 frame.
+       The delay rides one step behind the row so the image discovers just
+       after the row has begun to settle. */
+    :global(html[data-motion]) .index__row .index__plate {
+      opacity: 1;
+      clip-path: inset(0 100% 0 0);
+      transition: clip-path var(--t-editorial) var(--ease-settle);
+      transition-delay: min(
+        calc((var(--reveal-i, 0) + 1) * var(--stagger)),
+        var(--stagger-cap)
+      );
+    }
+
+    :global(html[data-motion]) .index__row.is-in .index__plate {
+      clip-path: inset(0 0 0 0);
+    }
+  }
+
+  @media (max-width: 767px) {
+    /* Keep the folio and the cota — the thesis' ornament — and drop only
+       the three-row table. */
+    .hero__block-title {
+      display: block;
+      bottom: calc(var(--page-margin) - 1px);
+    }
+
+    .titleblock {
+      display: none;
+    }
+
+    .folio {
+      margin-top: 0;
+    }
+
+    .hero__block {
+      max-width: none;
+      right: var(--page-margin);
+      bottom: calc(var(--page-margin) + 34px);
+    }
+    .hero__title {
+      font-size: clamp(44px, 13vw, 76px);
+    }
+    .hero__actions {
+      flex-wrap: wrap;
+      gap: 24px;
+    }
+    .index__link {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 8px;
+    }
+    .index__meta {
+      align-items: flex-start;
+      text-align: left;
+      flex-direction: row;
+      gap: 16px;
+    }
+    .index__figures {
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .measure {
+      width: clamp(84px, 30vw, 120px);
+    }
+  }
+
+  /* Print has no gate and no pointer: nothing may print clipped away.
+     (The plate's translateY(-50%) is positioning on desktop, so only the
+     mask is released here.) */
+  @media print {
+    :global(html[data-motion]) .index__row .index__plate {
+      clip-path: none !important;
+    }
+  }
+</style>

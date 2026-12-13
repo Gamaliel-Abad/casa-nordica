@@ -1,0 +1,367 @@
+---
+import "../styles/global.css";
+import { ClientRouter } from "astro:transitions";
+
+interface Props {
+  title?: string;
+  description?: string;
+  /** "over-image" pins the header over the artwork; "paper" lets it follow the scroll.
+   *  Both render the same ivory band — tone only picks the positioning. */
+  tone?: "over-image" | "paper";
+  preloadImage?: string;
+  /** Conjunto responsivo del hero (imagesrcset) para que el preload no
+   *  descargue la variante 2368w en un teléfono. */
+  preloadImageSet?: string;
+}
+
+const {
+  title = "Casa Nórdica — Arquitectura residencial contemporánea en Querétaro",
+  description = "Estudio de arquitectura residencial en Querétaro. Tres modelos de vivienda de los que partimos para adaptarlos a tu terreno, tu luz y tu manera de vivir.",
+  tone = "paper",
+  preloadImage,
+  preloadImageSet,
+} = Astro.props;
+
+/* The nav marks the section it is in; model sheets mark their parent. */
+const path = Astro.url.pathname.replace(/\/$/, "") || "/";
+const isCurrent = (href: string) =>
+  href === "/" ? path === "/" : path === href || path.startsWith(href + "/");
+
+const abadCaseUrl =
+  import.meta.env.PUBLIC_ABAD_CASE_URL ??
+  "https://abadsolus.mx/portafolio/casa-nordica";
+---
+
+<!doctype html>
+<html lang="es-MX" data-tone={tone}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="generator" content={Astro.generator} />
+    <meta name="theme-color" content="#EAE6DC" />
+    <meta name="robots" content="noindex, nofollow" />
+    <link rel="canonical" href={Astro.url} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" href="/favicon.ico" />
+
+    <link
+      rel="preload"
+      href="/fonts/cormorant-garamond-latin-300-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/dm-sans-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link
+      rel="preload"
+      href="/fonts/dm-mono-latin-400-normal.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    {preloadImage && (
+      <link
+        rel="preload"
+        as="image"
+        href={preloadImage}
+        imagesrcset={preloadImageSet}
+        imagesizes="100vw"
+        fetchpriority="high"
+      />
+    )}
+
+    {/* View Transitions (aprobadas 2026-11-17): cross-fade entre páginas
+        con la salida más rápida que la entrada. Sin soporte, la
+        navegación normal queda intacta. */}
+    <ClientRouter />
+
+    {/* Motion gate. Runs before first paint, so nothing can flash hidden.
+        It writes a single attribute and hides nothing itself: no scrim, no
+        header, no layout. Without JS, with reduced motion, or without
+        IntersectionObserver the attribute is never written, every reveal rule
+        stays inert, and the page renders exactly as it does today. */}
+    <script is:inline>
+      (function () {
+        try {
+          if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+          if (!("IntersectionObserver" in window)) return;
+          document.documentElement.setAttribute("data-motion", "on");
+        } catch (_) {
+          /* Any failure leaves the gate closed, which means everything visible. */
+        }
+      })();
+    </script>
+  </head>
+
+  <body data-tone={tone}>
+    <a class="skip-link" href="#main">Saltar al contenido</a>
+
+    <header class="site-header">
+      <a class="wordmark" href="/">Casa Nórdica</a>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="/modelos" aria-current={isCurrent("/modelos") ? "page" : undefined}>Modelos</a>
+        <a href="/estudio" aria-current={isCurrent("/estudio") ? "page" : undefined}>Estudio</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <slot />
+    </main>
+
+    <footer class="site-footer">
+      <div class="site-footer__top">
+        <p class="site-footer__mark">Casa Nórdica</p>
+        <nav class="site-footer__nav" aria-label="Pie de página">
+          <a href="/modelos" aria-current={isCurrent("/modelos") ? "page" : undefined}>Modelos</a>
+          <a href="/estudio" aria-current={isCurrent("/estudio") ? "page" : undefined}>Estudio</a>
+        </nav>
+      </div>
+      <div class="site-footer__bottom">
+        <p>Arquitectura residencial contemporánea — Querétaro, México</p>
+        <p>© 2026 Casa Nórdica</p>
+      </div>
+    </footer>
+
+    <a class="demo-badge" href={abadCaseUrl} target="_blank" rel="noopener noreferrer">
+      Demo de ABAD Solus <span>Ver caso</span>
+    </a>
+
+    <script>
+      import { initMotion, openGate } from "../scripts/motion";
+
+      /* Etapa C — la maquinaria se cablea sobre la lista cerrada de
+         elementos con data-reveal (los textos y placas de cada sección
+         bajo el pliegue, y la entrada de la portada). Fuera de esa
+         lista nada cambia de estado.
+
+         Con View Transitions cada swap trae un DOM nuevo y el atributo
+         del gate se pierde: se re-evalúa el gate y se vuelve a cablear
+         en astro:page-load. initMotion ignora los objetivos ya
+         registrados, así un doble arranque nunca desactiva al
+         observador vivo. */
+      let dispose: (() => void) | null = null;
+      const boot = () => {
+        openGate();
+        const next = initMotion();
+        if (next) {
+          dispose?.();
+          dispose = next;
+        }
+      };
+
+      boot();
+      document.addEventListener("astro:page-load", boot);
+    </script>
+  </body>
+</html>
+
+<style>
+  .skip-link {
+    position: absolute;
+    left: var(--page-margin);
+    top: -100px;
+    z-index: 20;
+    background: var(--color-carbon);
+    color: var(--color-ivory);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 12px 18px;
+    transition: top 160ms ease-out;
+  }
+  .skip-link:focus-visible {
+    top: 12px;
+  }
+
+  .demo-badge {
+    position: fixed;
+    left: 16px;
+    bottom: 16px;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    background: var(--color-ivory);
+    color: var(--color-carbon);
+    border: 1px solid var(--rule);
+    font-family: var(--font-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: background 160ms ease-out, color 160ms ease-out;
+  }
+
+  .demo-badge span {
+    opacity: 0.55;
+  }
+
+  .demo-badge::after {
+    content: "";
+    width: 4px;
+    height: 4px;
+    flex: none;
+    background-color: currentColor;
+    transition: transform 160ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .demo-badge:hover {
+      background: var(--color-carbon);
+      color: var(--color-ivory);
+    }
+
+    .demo-badge:hover::after {
+      transform: translateX(2px) scale(1.4);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .demo-badge {
+      left: 10px;
+      bottom: 10px;
+      padding: 8px 10px;
+      font-size: 9px;
+    }
+  }
+
+  /* The band is tone-independent: ivory ground + carbon ink is 12.11:1 on the
+     worst pixel, at every width. Over the hero's bare photo the same ink swung
+     1.39–3.22:1, so no text colour alone could pass — the ground had to change. */
+  .site-header {
+    position: absolute;
+    inset: 0 0 auto 0;
+    z-index: 10;
+    height: 72px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-inline: var(--page-margin);
+    background: var(--color-ivory);
+    color: var(--color-carbon);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  /* Paper pages: the same band, but it follows the scroll. */
+  :global(html[data-tone="paper"]) .site-header {
+    position: sticky;
+    top: 0;
+  }
+
+  .wordmark {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .site-nav {
+    display: flex;
+    gap: 36px;
+  }
+
+  .site-nav a {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding-bottom: 4px;
+    border-bottom: 1px solid transparent;
+    transition: border-color 200ms ease-out, opacity 200ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-nav a:hover {
+      border-bottom-color: currentColor;
+    }
+  }
+
+  .site-nav a[aria-current="page"] {
+    border-bottom-color: var(--color-olive);
+  }
+
+  /* ---- footer ------------------------------------------------------
+     Sits on the dark close; sand labels clear 6.3:1 on carbon. */
+  .site-footer {
+    background: var(--color-carbon);
+    color: var(--color-ivory);
+    padding: clamp(2.5rem, 5vw, 4rem) var(--page-margin) clamp(1.75rem, 3vw, 2.5rem);
+    border-top: 1px solid var(--rule-dark);
+  }
+
+  .site-footer__top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 32px;
+    padding-bottom: clamp(2rem, 4vw, 3.25rem);
+  }
+
+  .site-footer__mark {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+  }
+
+  .site-footer__nav {
+    display: flex;
+    gap: 36px;
+  }
+
+  .site-footer__nav a {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding-bottom: 4px;
+    border-bottom: 1px solid transparent;
+    transition: border-color 200ms ease-out;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .site-footer__nav a:hover {
+      border-bottom-color: currentColor;
+    }
+  }
+
+  .site-footer__bottom {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 32px;
+    padding-top: clamp(1.25rem, 2vw, 1.75rem);
+    border-top: 1px solid var(--rule-dark);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-sand);
+  }
+
+  .site-footer__bottom p {
+    margin: 0;
+  }
+
+  @media (max-width: 767px) {
+    .site-footer__top,
+    .site-footer__bottom {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 16px;
+    }
+  }
+</style>

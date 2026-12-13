@@ -1,0 +1,285 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import Section from "../../components/Section.astro";
+import DarkClose from "../../components/DarkClose.astro";
+import ActionLink from "../../components/ActionLink.astro";
+import Plate from "../../components/Plate.astro";
+import Ficha from "../../components/Ficha.astro";
+import { models, getNextModel, leadText, type Model } from "../../data/models";
+
+export function getStaticPaths() {
+  return models.map((model) => ({ params: { slug: model.slug }, props: { model } }));
+}
+
+const { model } = Astro.props as { model: Model };
+const next = getNextModel(model.slug);
+
+const rows = [
+  { label: "Tipo", value: "Modelo de catálogo" },
+  { label: "Superficie", value: model.area },
+  { label: "Ciudad de referencia", value: model.city },
+];
+
+const description = `${model.name}, modelo de catálogo de Casa Nórdica: ${model.area} y ${model.city} como ciudad de referencia. Una propuesta arquitectónica para partir al diseñar tu vivienda.`;
+
+/* Entrega optimizada: derivados WebP/JPG con miniatura 640w para que un
+   teléfono no descargue la placa completa del hero-frame. */
+const webpOf = (src: string) => src.replace(/\.jpg$/, ".webp");
+const thumbOf = (src: string) => src.replace(/\.jpg$/, "-t.jpg");
+const thumbWebpOf = (src: string) => src.replace(/\.jpg$/, "-t.webp");
+---
+
+<Layout
+  tone="paper"
+  title={`${model.name} — Casa Nórdica`}
+  {description}
+>
+  <Section label={`§ ${model.n} — Modelo`} labelledBy="sheet-title">
+    <h1 id="sheet-title" class="statement sheet-title" data-reveal="lines" style="--reveal-i: 1">{model.name}</h1>
+    <div class="sheet-ficha">
+      <Ficha {rows} />
+    </div>
+  </Section>
+
+  <!-- Opening plate. `bleed` (Umbral, Horizonte) fills the sheet; the
+       contained treatment (Olivo) shows a small native source complete —
+       never upscaled, never cropped — aligned to the content axis. -->
+  <div
+    class:list={["hero-frame", model.heroLayout === "contained" && "hero-frame--native"]}
+    data-reveal="mask-h"
+    style={model.heroLayout === "contained"
+      ? `--reveal-i: 0; max-width: ${model.hero.width}px`
+      : "--reveal-i: 0"}
+  >
+    <picture>
+      <source
+        type="image/webp"
+        srcset={`${thumbWebpOf(model.hero.src)} 640w, ${webpOf(model.hero.src)} ${model.hero.width}w`}
+        sizes="100vw"
+      />
+      <img
+        src={model.hero.src}
+        srcset={`${thumbOf(model.hero.src)} 640w, ${model.hero.src} ${model.hero.width}w`}
+        sizes="100vw"
+        width={model.hero.width}
+        height={model.hero.height}
+        alt={model.hero.alt}
+        loading="eager"
+        decoding="async"
+        fetchpriority="high"
+        style={`object-position: ${model.hero.position ?? "50% 50%"}`}
+      />
+    </picture>
+  </div>
+
+  <Section label="§ Nota de modelo" labelledBy="sheet-note">
+    <div class:list={["note", `note--${model.secondary.variant}`]}>
+      <div class="note__text">
+        <h2 id="sheet-note" class="statement statement--sm" data-reveal="lines" style="--reveal-i: 1" set:html={model.lead} />
+        {
+          model.body.map((paragraph, i) => (
+            <p class="prose note__prose" data-reveal style={`--reveal-i: ${2 + i}`}>{paragraph}</p>
+          ))
+        }
+      </div>
+
+      <div class="note__plate">
+        <Plate
+          src={model.secondary.src}
+          width={model.secondary.width}
+          height={model.secondary.height}
+          alt={model.secondary.alt}
+          caption={model.secondary.caption}
+          ratio={model.secondary.variant === "full" ? "wide" : "tall"}
+          reveal={model.secondary.variant === "full" ? "mask-h" : "mask-v"}
+          revealIndex={0}
+        />
+      </div>
+    </div>
+  </Section>
+
+  <DarkClose label="§ Siguiente modelo" headingId="sheet-next">
+    <a class="next" href={`/modelos/${next.slug}`}>
+      <span>{next.name}</span>
+    </a>
+    <Fragment slot="prose">{leadText(next.lead)}</Fragment>
+    <Fragment slot="actions">
+      <ActionLink href="/modelos" tone="dark">Ver los tres modelos</ActionLink>
+      <ActionLink href="/estudio" variant="secondary" tone="dark">
+        Conocer el estudio
+      </ActionLink>
+    </Fragment>
+  </DarkClose>
+</Layout>
+
+<style>
+  .sheet-title {
+    max-width: 14ch;
+  }
+
+  .sheet-ficha {
+    max-width: 560px;
+  }
+
+  /* ---- full-bleed opening plate ------------------------------------ */
+  .hero-frame {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    max-height: min(78vh, 810px);
+    overflow: hidden;
+    background: rgba(37, 39, 33, 0.08);
+  }
+
+  .hero-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* ---- contained plates: native width, no crop, no upscale ----------
+     Olivo (800px) and Horizonte (736px) are delivered at their native
+     width; the frame yields its height to the photograph so the original
+     proportion is kept and nothing is cropped. The data-driven inline
+     max-width wins over the 800px fallback below. */
+  .hero-frame.hero-frame--native {
+    aspect-ratio: auto;
+    max-height: none;
+    max-width: 800px;
+    margin-inline: auto;
+  }
+
+  .hero-frame.hero-frame--native img {
+    height: auto;
+    object-fit: contain;
+  }
+
+  /* Once the label rail exists, the plate joins the content axis (x300)
+     like every heading and paragraph on the sheet. */
+  @media (min-width: 1024px) {
+    .hero-frame.hero-frame--native {
+      width: auto;
+      margin-right: var(--page-margin);
+      margin-left: calc(var(--page-margin) + 180px + 56px);
+    }
+  }
+
+  /* ---- note: three different compositions, one grammar -------------- */
+  .note {
+    display: grid;
+    gap: clamp(2rem, 4vw, 3.5rem) clamp(28px, 4vw, 64px);
+    align-items: start;
+  }
+
+  .note--right {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+
+  .note--left {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .note--left .note__text {
+    grid-column: 2;
+  }
+
+  .note--left .note__plate {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .note--full {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* Horizonte: la placa de atmósfera ocupa el 60% de la nota — presencia
+     sin dominar la lectura. En móvil vuelve al ancho completo. */
+  @media (min-width: 1024px) {
+    .note--full .note__plate {
+      max-width: 60%;
+    }
+  }
+
+  /* Umbral: air above the mineral plate. */
+  .note--right .note__plate {
+    margin-top: clamp(24px, 4vw, 72px);
+  }
+
+  .note__text {
+    min-width: 0;
+  }
+
+  .note__prose {
+    margin-top: clamp(1rem, 1.8vw, 1.5rem);
+  }
+
+  .note__prose + .note__prose {
+    margin-top: clamp(1rem, 1.6vw, 1.25rem);
+  }
+
+  .note__plate {
+    min-width: 0;
+  }
+
+  .note--full .note__plate {
+    margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  }
+
+  /* ---- next model --------------------------------------------------- */
+  .next {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.35em;
+    color: inherit;
+    position: relative;
+    padding-bottom: 0.08em;
+  }
+
+  .next::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 1px;
+    width: 100%;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    /* Asimetría de salida: se retira en 200ms, se dibuja en 260ms. */
+    transition: transform var(--t-state) var(--ease-state);
+  }
+
+  .next:focus-visible::after {
+    transform: scaleX(1);
+    transition: transform var(--t-draw) var(--ease-settle);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .next:hover::after {
+      transform: scaleX(1);
+      transition: transform var(--t-draw) var(--ease-settle);
+    }
+  }
+
+  @media (max-width: 1023px) {
+    .note--right,
+    .note--left {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .note--left .note__text,
+    .note--left .note__plate {
+      grid-column: 1;
+      grid-row: auto;
+    }
+
+    .note--right .note__plate {
+      margin-top: 0;
+    }
+
+    .hero-frame {
+      aspect-ratio: 4 / 3;
+      max-height: none;
+    }
+  }
+</style>
