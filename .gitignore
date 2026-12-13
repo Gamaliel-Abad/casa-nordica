@@ -14,6 +14,9 @@ node_modules/
 *.log
 .DS_Store
 
+# Cloudflare
+.wrangler/
+
 # Playwright y QA
 .playwright-mcp/
 playwright-report/
